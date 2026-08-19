@@ -119,9 +119,15 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
   };
 
   const [hoveredQubitId, setHoveredQubitId] = React.useState<string | null>(null);
+  const lastTouchTimeRef = useRef<number>(0);
 
-  // Click handler: single click flip
+  // Click handler: single click flip (for PC mouse clicks)
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    // Ignore synthetic click event triggered by mobile browsers after touch
+    if (Date.now() - lastTouchTimeRef.current < 500) {
+      return;
+    }
+
     const { normX, normY } = getCanvasCoords(e);
     const qId = findNearestQubit(normX, normY);
     if (qId) {
@@ -131,6 +137,7 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
 
   // Touch handler for mobile/tablets: tap to flip
   const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    lastTouchTimeRef.current = Date.now();
     const { normX, normY } = getCanvasCoords(e);
     const qId = findNearestQubit(normX, normY);
     if (qId) {
