@@ -30,8 +30,6 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
   highlightLogicalLoop,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const isDraggingRef = useRef<boolean>(false);
-  const lastTouchedQubitRef = useRef<string | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const animationFrameRef = useRef<number | null>(null);
 
@@ -120,32 +118,31 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
     return nearestId;
   };
 
-  // Event handlers
-  const handlePointerDown = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    isDraggingRef.current = true;
+  const [hoveredQubitId, setHoveredQubitId] = React.useState<string | null>(null);
+
+  // Click handler: single click flip
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const { normX, normY } = getCanvasCoords(e);
     const qId = findNearestQubit(normX, normY);
     if (qId) {
-      lastTouchedQubitRef.current = qId;
       handleQubitInteract(qId);
-    } else {
-      lastTouchedQubitRef.current = null;
     }
   };
 
-  const handlePointerMove = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDraggingRef.current) return;
+  // Touch handler for mobile/tablets: tap to flip
+  const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
     const { normX, normY } = getCanvasCoords(e);
     const qId = findNearestQubit(normX, normY);
-    if (qId && qId !== lastTouchedQubitRef.current) {
-      lastTouchedQubitRef.current = qId;
+    if (qId) {
       handleQubitInteract(qId);
     }
   };
 
-  const handlePointerUp = () => {
-    isDraggingRef.current = false;
-    lastTouchedQubitRef.current = null;
+  // Hover detection for smooth mouse pointer feedback
+  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const { normX, normY } = getCanvasCoords(e);
+    const qId = findNearestQubit(normX, normY);
+    setHoveredQubitId(qId);
   };
 
   // Main Render Loop
@@ -346,6 +343,15 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
           ctx.strokeStyle = hasCorrection ? '#38bdf8' : '#334155';
           ctx.lineWidth = 2;
           ctx.stroke();
+
+          // Subtle Hover Target Ring
+          if (hoveredQubitId === q.id) {
+            ctx.strokeStyle = correctionMode === 'X' ? '#34d399' : '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(qx, qy, 13, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
         ctx.restore();
       });
@@ -385,7 +391,7 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [lattice, showDebugErrors, highlightLogicalLoop]);
+  }, [lattice, showDebugErrors, highlightLogicalLoop, hoveredQubitId, correctionMode]);
 
   return (
     <div className="relative w-full aspect-square max-w-[560px] mx-auto select-none touch-none bg-quantum-panel rounded-2xl p-3 border border-quantum-border shadow-2xl overflow-hidden">
@@ -393,13 +399,11 @@ export const QuantumCanvas: React.FC<QuantumCanvasProps> = ({
         ref={canvasRef}
         width={560}
         height={560}
-        className="w-full h-full rounded-xl cursor-crosshair"
-        onMouseDown={handlePointerDown}
-        onMouseMove={handlePointerMove}
-        onMouseUp={handlePointerUp}
-        onTouchStart={handlePointerDown}
-        onTouchMove={handlePointerMove}
-        onTouchEnd={handlePointerUp}
+        className={`w-full h-full rounded-xl ${hoveredQubitId ? 'cursor-pointer' : 'cursor-default'}`}
+        onClick={handleCanvasClick}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHoveredQubitId(null)}
+        onTouchStart={handleTouchStart}
       />
     </div>
   );
