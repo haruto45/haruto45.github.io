@@ -109,12 +109,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Check victory / evaluate state
-  const handleCheck = useCallback(() => {
+  // Check victory / evaluate state (Called on manual button click or automatic victory)
+  const handleCheck = useCallback((isManualClick: boolean = true) => {
     const result = lattice.evaluateResult();
-    setGameResult(result);
 
     if (result.isCleared) {
+      setGameResult(result);
       sound.playVictory();
       setHighlightLogicalLoop(false);
       confetti({
@@ -123,9 +123,13 @@ export default function App() {
         origin: { y: 0.6 },
         colors: ['#38bdf8', '#34d399', '#f43f5e', '#a855f7'],
       });
-    } else if (result.syndromesCleared && result.hasLogicalError) {
+    } else if (isManualClick) {
+      // Show logical error / failure feedback only when player explicitly presses "判定"
+      setGameResult(result);
       sound.playLogicalError();
-      setHighlightLogicalLoop(true);
+      if (result.syndromesCleared && result.hasLogicalError) {
+        setHighlightLogicalLoop(true);
+      }
     }
   }, [lattice]);
 
@@ -137,12 +141,16 @@ export default function App() {
     });
     setActiveDefectCount(defects);
 
-    // Auto evaluate when all syndromes are cleared
+    // Clear previous manual check messages while actively editing
+    setGameResult(null);
+    setHighlightLogicalLoop(false);
+
+    // Auto-check ONLY for clear success (silent if not yet successful)
     if (defects === 0) {
-      handleCheck();
-    } else {
-      setGameResult(null);
-      setHighlightLogicalLoop(false);
+      const result = lattice.evaluateResult();
+      if (result.isCleared) {
+        handleCheck(false); // Success celebration
+      }
     }
   }, [lattice, handleCheck]);
 
@@ -304,7 +312,7 @@ export default function App() {
                 <span>リセット</span>
               </button>
               <button
-                onClick={handleCheck}
+                onClick={() => handleCheck(true)}
                 className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/20"
               >
                 <CheckCircle className="w-4 h-4" />

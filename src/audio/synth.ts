@@ -100,32 +100,32 @@ class SoundEngine {
     });
   }
 
-  // Soft warning discord on logical error
+  // Soft gentle tone on explicit logical error check
   public playLogicalError() {
     if (this.isMuted) return;
     this.initContext();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
-    const freqs = [311.13, 329.63]; // D# and E (semitone clash)
+    const freqs = [329.63, 293.66]; // E4 -> D4 gentle descending notes
 
-    freqs.forEach(freq => {
+    freqs.forEach((freq, idx) => {
       if (!this.ctx) return;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, now);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
 
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+      gain.gain.setValueAtTime(0, now + idx * 0.12);
+      gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.12 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.35);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
-      osc.start(now);
-      osc.stop(now + 0.6);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.4);
     });
   }
 
