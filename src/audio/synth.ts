@@ -3,16 +3,38 @@
 class SoundEngine {
   private ctx: AudioContext | null = null;
   public isMuted: boolean = false;
+  private isUnlocked: boolean = false;
 
   private pentatonicScale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00]; // C, D, E, G, A in 2 octaves
 
-  private initContext() {
+  public initContext() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
+    }
+    this.unlockAudio();
+  }
+
+  // Mobile Web Audio Unlocker (specifically for iOS Safari & Android Chrome)
+  public unlockAudio() {
+    if (this.isUnlocked || !this.ctx) return;
+
+    try {
+      // Play a short silent buffer to unlock the audio pipeline
+      const buffer = this.ctx.createBuffer(1, 1, 22050);
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.ctx.destination);
+      source.start(0);
+
+      if (this.ctx.state === 'running') {
+        this.isUnlocked = true;
+      }
+    } catch {
+      // Fallback
     }
   }
 

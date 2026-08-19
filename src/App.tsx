@@ -94,6 +94,21 @@ export default function App() {
     loadLevel(activeLevel);
   }, [activeLevel, loadLevel]);
 
+  // Global mobile audio unlock on first touch/interaction
+  useEffect(() => {
+    const unlock = () => {
+      sound.initContext();
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('pointerdown', unlock);
+    };
+    window.addEventListener('touchstart', unlock, { passive: true });
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('pointerdown', unlock);
+    };
+  }, []);
+
   // Handle keyboard shortcut for mode toggle
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
