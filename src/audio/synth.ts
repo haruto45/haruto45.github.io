@@ -1,47 +1,60 @@
-// Procedural Web Audio API Sound Synthesizer for Relaxing Quantum Feedback
-
 class SoundEngine {
   private ctx: AudioContext | null = null;
   public isMuted: boolean = false;
-  private isUnlocked: boolean = false;
 
   private pentatonicScale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00]; // C, D, E, G, A in 2 octaves
 
-  public initContext() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new AudioCtx();
+  constructor() {
+    // Automatically wake up AudioContext when coming back from sleep or switching tabs
+    if (typeof window !== 'undefined') {
+      const handleWake = () => {
+        if (this.ctx && this.ctx.state !== 'running') {
+          this.ctx.resume().catch(() => {});
+        }
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          handleWake();
+        }
+      });
+      window.addEventListener('pageshow', handleWake);
+      window.addEventListener('focus', handleWake);
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
-    }
-    this.unlockAudio();
   }
 
-  // Mobile Web Audio Unlocker (specifically for iOS Safari & Android Chrome)
-  public unlockAudio() {
-    if (this.isUnlocked || !this.ctx) return;
-
+  // Ensures AudioContext is alive and in 'running' state (handles mobile sleep/lock recovery)
+  public ensureRunning() {
     try {
-      // Play a short silent buffer to unlock the audio pipeline
+      if (!this.ctx || this.ctx.state === 'closed') {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        this.ctx = new AudioCtx();
+      }
+
+      if (this.ctx.state === 'suspended' || (this.ctx.state as string) === 'interrupted') {
+        this.ctx.resume().catch(() => {});
+      }
+
+      // Play a quick silent buffer on mobile to unlock hardware output
       const buffer = this.ctx.createBuffer(1, 1, 22050);
       const source = this.ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(this.ctx.destination);
       source.start(0);
-
-      if (this.ctx.state === 'running') {
-        this.isUnlocked = true;
-      }
     } catch {
-      // Fallback
+      // Ignore fallback errors
     }
+  }
+
+  // Backward compatibility
+  public initContext() {
+    this.ensureRunning();
   }
 
   // Play a soft bubble/bell tone on qubit touch/drag
   public playNote(index: number = 0, volume: number = 0.15) {
     if (this.isMuted) return;
-    this.initContext();
+    this.ensureRunning();
     if (!this.ctx) return;
 
     const freq = this.pentatonicScale[index % this.pentatonicScale.length];
@@ -67,7 +80,7 @@ class SoundEngine {
   // Chime when an anyon/syndrome is successfully annihilated
   public playAnnihilation(count: number = 1) {
     if (this.isMuted) return;
-    this.initContext();
+    this.ensureRunning();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
@@ -96,7 +109,7 @@ class SoundEngine {
   // Harmonic chord on stage clear
   public playVictory() {
     if (this.isMuted) return;
-    this.initContext();
+    this.ensureRunning();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
@@ -125,7 +138,7 @@ class SoundEngine {
   // Soft gentle tone on explicit logical error check
   public playLogicalError() {
     if (this.isMuted) return;
-    this.initContext();
+    this.ensureRunning();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
@@ -154,7 +167,7 @@ class SoundEngine {
   // Toggle mode sound
   public playToggle() {
     if (this.isMuted) return;
-    this.initContext();
+    this.ensureRunning();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;

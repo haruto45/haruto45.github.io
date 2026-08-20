@@ -94,18 +94,20 @@ export default function App() {
     loadLevel(activeLevel);
   }, [activeLevel, loadLevel]);
 
-  // Global mobile audio unlock on first touch/interaction
+  // Global mobile audio unlock on every touch/interaction & sleep wake
   useEffect(() => {
-    const unlock = () => {
-      sound.initContext();
-      window.removeEventListener('touchstart', unlock);
-      window.removeEventListener('pointerdown', unlock);
+    const ensureAudio = () => {
+      sound.ensureRunning();
     };
-    window.addEventListener('touchstart', unlock, { passive: true });
-    window.addEventListener('pointerdown', unlock, { passive: true });
+
+    window.addEventListener('touchstart', ensureAudio, { passive: true });
+    window.addEventListener('pointerdown', ensureAudio, { passive: true });
+    document.addEventListener('visibilitychange', ensureAudio);
+
     return () => {
-      window.removeEventListener('touchstart', unlock);
-      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchstart', ensureAudio);
+      window.removeEventListener('pointerdown', ensureAudio);
+      document.removeEventListener('visibilitychange', ensureAudio);
     };
   }, []);
 
