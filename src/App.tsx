@@ -6,7 +6,6 @@ import {
   VolumeX,
   RotateCcw,
   CheckCircle,
-  HelpCircle,
   Cpu,
   Layers,
   ChevronRight,
@@ -23,6 +22,7 @@ import type { GameLevel, GameResult } from './core/types';
 import { MAIN_LEVELS, generateRandomLevel } from './core/stages';
 import { sound } from './audio/synth';
 import { QuantumCanvas } from './components/QuantumCanvas';
+import { TutorialVideoModal } from './components/TutorialVideoModal';
 
 export default function App() {
   const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(0);
@@ -42,7 +42,7 @@ export default function App() {
   const [gameResult, setGameResult] = useState<GameResult | null>(null);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [showDebugErrors, setShowDebugErrors] = useState<boolean>(false);
-  const [showTheoryModal, setShowTheoryModal] = useState<boolean>(false);
+  const [showVideoModal, setShowVideoModal] = useState<boolean>(false);
   const [highlightLogicalLoop, setHighlightLogicalLoop] = useState<boolean>(false);
   const [activeDefectCount, setActiveDefectCount] = useState<number>(0);
 
@@ -197,6 +197,14 @@ export default function App() {
     }
   };
 
+  // Skip tutorial directly to Stage 5
+  const handleSkipToStage5 = () => {
+    setIsEndless(false);
+    setCustomLevel(null);
+    setCurrentLevelIndex(4); // Index 4 is Level 5 (first main stage)
+    sound.playToggle();
+  };
+
   // Toggle Sound
   const toggleMute = () => {
     sound.isMuted = !isMuted;
@@ -206,30 +214,32 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-200 flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
       {/* 1. Header Bar */}
-      <header className="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur px-6 py-3.5 flex items-center justify-between">
+      <header className="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
             <Cpu className="w-5 h-5 text-slate-950" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-wide flex items-center gap-2">
+            <h1 className="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
               <span>Surface Code : Decode</span>
               <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800">
                 Quantum QEC
               </span>
             </h1>
-            <p className="text-xs text-slate-400">量子エラー訂正 パズルシミュレータ</p>
+            <p className="text-[11px] sm:text-xs text-slate-400">量子エラー訂正 パズルシミュレータ</p>
           </div>
         </div>
 
         {/* Global Action Controls */}
         <div className="flex items-center space-x-2">
           <button
-            onClick={() => setShowTheoryModal(true)}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-cyan-400 transition"
-            title="量子エラー訂正の解説"
+            onClick={() => setShowVideoModal(true)}
+            className="px-3 py-1.5 rounded-lg bg-cyan-950/80 border border-cyan-700/80 text-cyan-300 hover:bg-cyan-900 text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-cyan-950/40"
+            title="遊び方と解説動画を見る"
           >
-            <HelpCircle className="w-4 h-4" />
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span className="hidden sm:inline">あそびかた動画</span>
+            <span className="sm:hidden">動画</span>
           </button>
           <button
             onClick={toggleMute}
@@ -381,9 +391,20 @@ export default function App() {
           {/* Stage Info Card */}
           <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono text-cyan-400 uppercase tracking-wider font-semibold">
-                {isEndless ? 'Endless Mode' : `Stage ${currentLevelIndex + 1} / ${MAIN_LEVELS.length}`}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono text-cyan-400 uppercase tracking-wider font-semibold">
+                  {isEndless ? 'Endless Mode' : `Stage ${currentLevelIndex + 1} / ${MAIN_LEVELS.length}`}
+                </span>
+                {currentLevelIndex < 4 && !isEndless && !customLevel && (
+                  <button
+                    onClick={handleSkipToStage5}
+                    className="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-cyan-300 transition flex items-center gap-1 font-mono border border-slate-700"
+                    title="チュートリアルを飛ばしてLv.5へ"
+                  >
+                    <span>スキップ ⏩</span>
+                  </button>
+                )}
+              </div>
               <div className="flex items-center space-x-1">
                 <button
                   disabled={currentLevelIndex === 0 || isEndless}
@@ -532,57 +553,12 @@ export default function App() {
         </div>
       </main>
 
-      {/* 3. Theory & Mechanics Modal */}
-      {showTheoryModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-slate-300">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-cyan-400" />
-                Surface Code（表面符号）のエラー訂正メカニズム
-              </h3>
-              <button
-                onClick={() => setShowTheoryModal(false)}
-                className="text-slate-400 hover:text-white font-mono text-sm"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs leading-relaxed max-h-[60vh] overflow-y-auto pr-2">
-              <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-                <span className="font-bold text-cyan-400">1. シンドローム（エニオン欠陥）の発生</span>
-                <p>
-                  量子コンピュータでは直接量子ビットを覗き見ると重ね合わせが壊れます。そのため、隣接する4つ（または2つ）のデータ量子ビットのパリティを測る「スタビライザー（面）」を測定します。エラーが起きると、その端点のスタビライザーが励起（赤く発光）します。
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-                <span className="font-bold text-emerald-400">2. 対消滅と訂正</span>
-                <p>
-                  光るシンドローム同士を「訂正パッチ」で結ぶと、エラーと訂正が合わさって閉じた輪（自明ループ）になり、シンドロームが消滅して量子状態が元通りに保護されます。
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-                <span className="font-bold text-rose-400">3. 論理エラー（なぜ失敗するのか？）</span>
-                <p>
-                  シンドロームを消せても、対向する境界（左と右、または上と下）を貫通するように繋いでしまうと、論理ビットが反転（論理エラー $X_L / Z_L$）して情報が破壊されてしまいます。できるだけ「最短のペア」を結ぶのが鉄則です！
-                </p>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => setShowTheoryModal(false)}
-                className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition"
-              >
-                了解して戻る
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 3. Tutorial Video & Quantum Guide Modal */}
+      <TutorialVideoModal
+        isOpen={showVideoModal}
+        onClose={() => setShowVideoModal(false)}
+        onSkipToStage5={handleSkipToStage5}
+      />
 
       {/* 4. Footer */}
       <footer className="border-t border-slate-900 px-6 py-3 text-center text-[11px] text-slate-500 font-mono">
