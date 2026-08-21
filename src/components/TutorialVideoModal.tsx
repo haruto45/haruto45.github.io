@@ -167,10 +167,20 @@ export const TutorialVideoModal: React.FC<TutorialVideoModalProps> = ({
               <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
                 <span className="font-bold text-emerald-400 text-xs">🔬 あなたがプレイしていることの正体</span>
                 <p className="text-slate-300">
-                  量子力学では、データを直接のぞき見ると計算が壊れてしまいます。そこで、周囲のマス（スタビライザー）を測って「エラーのアラーム（エニオン）」だけを見つけ出します。
+                  量子力学では、データを直接のぞき見ると計算が壊れてしまいます。そこで、周囲のマス（スタビライザー）を測って「エラーのアラーム（光る玉）」だけを見つけ出します。
                 </p>
                 <p className="text-slate-300">
                   このパズルであなたがエラーの線を引いて消しているのは、まさに**世界中の最先端研究所（GoogleやIBM、大学など）が開発している「表面符号（Surface Code）」という本物のエラー訂正プログラム**そのものなのです！
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-900/80 border border-rose-900/30 space-y-2">
+                <span className="font-bold text-rose-400 text-xs">💡 豆知識：ゲームの中の「赤いエラー線」のヒミツ</span>
+                <p className="text-slate-300">
+                  パズルで失敗した時に見える「赤いエラー線」…実は、現実の量子コンピュータではこれを見ることは絶対にできません！（見るとデータが壊れるため）
+                </p>
+                <p className="text-slate-300">
+                  この赤い線は、プレイヤーが学習しやすくするためのいわば<span className="text-rose-300 font-bold">「神の視点」</span>。見えないエラーを、見えているアラーム（光る玉）だけを頼りに推測して直す…それが量子エラー訂正の本当の難しさであり、面白さなのです。
                 </p>
               </div>
             </div>
