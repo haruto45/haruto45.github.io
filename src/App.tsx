@@ -186,6 +186,12 @@ export default function App() {
     } else if (currentLevelIndex < MAIN_LEVELS.length - 1) {
       setCustomLevel(null);
       setCurrentLevelIndex(prev => prev + 1);
+    } else {
+      // Stage 8 (last stage) cleared: transition directly to Endless Mode
+      setIsEndless(true);
+      const rand = generateRandomLevel(endlessDistance, endlessErrors, 'BOTH');
+      setCustomLevel(rand);
+      sound.playToggle();
     }
   };
 
@@ -375,9 +381,19 @@ export default function App() {
                 {gameResult.isCleared && (
                   <button
                     onClick={handleNextLevel}
-                    className="ml-4 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1 shrink-0 shadow-md shadow-emerald-500/20"
+                    className={`ml-4 px-4 py-2 rounded-xl text-slate-950 text-xs font-bold transition flex items-center gap-1 shrink-0 shadow-md ${
+                      !isEndless && currentLevelIndex === MAIN_LEVELS.length - 1
+                        ? 'bg-gradient-to-r from-purple-400 to-cyan-400 hover:from-purple-300 hover:to-cyan-300 shadow-purple-500/25 animate-pulse'
+                        : 'bg-emerald-500 hover:bg-emerald-400 shadow-emerald-500/20'
+                    }`}
                   >
-                    <span>次へ進む</span>
+                    <span>
+                      {isEndless
+                        ? '次の問題へ'
+                        : currentLevelIndex === MAIN_LEVELS.length - 1
+                        ? '無限生成モードへ 🚀'
+                        : '次へ進む'}
+                    </span>
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 )}
