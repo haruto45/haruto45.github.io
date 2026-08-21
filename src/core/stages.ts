@@ -16,7 +16,7 @@ export const TUTORIAL_LEVELS: GameLevel[] = [
     id: 'tut-2',
     title: '2. 壁（端っこ）に逃がして消す！',
     description: '赤い玉が1つだけ端っこに現れました。相棒がいない玉は、一番近い「外側の壁（端）」に繋ぐと、壁に吸い込まれて綺麗に消えます！',
-    hint: '赤い玉から一番近い、外枠の壁に向かってボタンを押してみよう。',
+    hint: '相棒がいない赤い玉は、から一番近い外枠の壁に向かってボタンを押してみよう。',
     distance: 3,
     errorTypeAllowed: 'X',
     initialErrors: [

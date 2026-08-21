@@ -254,7 +254,7 @@ export class SurfaceCodeLattice {
     if (isCleared) {
       message = "✨ 完璧！ 論理量子ビットの状態を保護してエラーを完全訂正しました。";
     } else if (syndromesCleared && hasLogicalError) {
-      message = "⚠️ 論理エラー発生！ シンドロームは消えましたが、誤った境界間を結んで論理状態が反転しました。";
+      message = "⚠️ 論理エラー発生！ シンドロームは消えましたが、誤った境界を結んでエラーが起きてしまいました！";
     } else {
       message = `未解消のシンドロームが ${activeDefectsCount} 個残っています。`;
     }

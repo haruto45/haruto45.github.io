@@ -391,7 +391,7 @@ export default function App() {
                       {isEndless
                         ? '次の問題へ'
                         : currentLevelIndex === MAIN_LEVELS.length - 1
-                        ? '無限生成モードへ 🚀'
+                        ? 'もっと遊ぶ 🚀'
                         : '次へ進む'}
                     </span>
                     <ChevronRight className="w-4 h-4" />
